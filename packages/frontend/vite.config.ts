@@ -9,4 +9,10 @@ export default defineConfig({
       '/api': 'http://localhost:3001',
     },
   },
+  optimizeDeps: {
+    // Prevent Vite from pre-bundling stockfish; it must be served as-is for
+    // the Worker to receive a usable script URL via ?url import.
+    exclude: ['stockfish'],
+  },
+  assetsInclude: ['**/*.wasm'],
 });
