@@ -1,7 +1,16 @@
 [build]
-  base = "packages/frontend"
-  command = "pnpm build"
+  command = "pnpm install && pnpm --filter @chess-coach/frontend build && mkdir -p dist/app && cp -r packages/frontend/dist/. dist/app/ && cp packages/landing/index.html dist/index.html"
   publish = "dist"
+
+[[redirects]]
+  from = "/app/*"
+  to = "/app/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/app"
+  to = "/app/index.html"
+  status = 200
 
 [[redirects]]
   from = "/*"
