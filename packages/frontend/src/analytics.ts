@@ -95,3 +95,38 @@ export function trackSessionEnd() {
 export function trackLandingConversion(source?: string) {
   capture('landing_conversion', { referrer_source: source });
 }
+
+// ─── Onboarding funnel events ─────────────────────────────────────────────────
+
+/** Fired on first ever visit when the sample game is pre-loaded. */
+export function trackOnboardingStarted() {
+  capture('onboarding_started');
+}
+
+/** Fired when the import modal is opened for the first time. */
+export function trackOnboardingImportOpened() {
+  capture('onboarding_import_opened');
+}
+
+/** Fired after a user completes their first manual import. */
+export function trackOnboardingImportCompleted(source: 'paste' | 'file' | 'lichess') {
+  capture('onboarding_import_completed', { source });
+}
+
+/** Fired when analysis completes during the onboarding flow. */
+export function trackOnboardingAnalysisCompleted(props: {
+  blunderCount: number;
+  mistakeCount: number;
+}) {
+  capture('onboarding_analysis_completed', props);
+}
+
+/** Fired when the tooltip overlay is dismissed. */
+export function trackOnboardingTooltipDismissed() {
+  capture('onboarding_tooltip_dismissed');
+}
+
+/** Fired when the user dismisses the sample banner and imports their own game. */
+export function trackOnboardingCompleted() {
+  capture('onboarding_completed');
+}
