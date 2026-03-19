@@ -1,4 +1,4 @@
-import stockfishUrl from 'stockfish/src/stockfish.js?url';
+import stockfishUrl from 'stockfish/src/stockfish-nnue-16-single.js?url';
 
 export interface EngineResult {
   bestMove: string;
