@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { ChessBoard } from './components/ChessBoard';
 import { MoveHistory } from './components/MoveHistory';
 import { PgnImport } from './components/PgnImport';
+import { trackPgnImported } from './analytics';
 import './App.css';
 
 interface Move {
@@ -23,7 +24,10 @@ function App() {
     setMoves((prev) => [...prev, { san: move.san, fen: move.fen }]);
   }
 
-  function handleImport(pgn: string) {
+  function handleImport(pgn: string, source: 'paste' | 'file' | 'lichess' = 'paste') {
+    const chess = new Chess();
+    try { chess.loadPgn(pgn); } catch { /* ignore */ }
+    trackPgnImported(source, chess.history().length);
     setReviewPgn(pgn);
     setReviewPlyIndex(0);
     setMode('review');

@@ -12,8 +12,10 @@ interface LichessGame {
   createdAt: number;
 }
 
+type ImportSource = 'paste' | 'file' | 'lichess';
+
 interface PgnImportProps {
-  onImport: (pgn: string) => void;
+  onImport: (pgn: string, source: ImportSource) => void;
   onClose: () => void;
 }
 
@@ -46,7 +48,7 @@ export function PgnImport({ onImport, onClose }: PgnImportProps) {
       setError('Invalid PGN. Please check your input.');
       return;
     }
-    onImport(pgnText.trim());
+    onImport(pgnText.trim(), 'paste');
   }
 
   function readFileAsPgn(file: File) {
@@ -60,7 +62,7 @@ export function PgnImport({ onImport, onClose }: PgnImportProps) {
         setError('Invalid PGN file.');
         return;
       }
-      onImport(text.trim());
+      onImport(text.trim(), 'file');
     };
     reader.onerror = () => setError('Failed to read file.');
     reader.readAsText(file);
@@ -223,7 +225,7 @@ export function PgnImport({ onImport, onClose }: PgnImportProps) {
                     <li key={game.id} className="pgn-game-item">
                       <button
                         className="pgn-game-btn"
-                        onClick={() => onImport(game.pgn)}
+                        onClick={() => onImport(game.pgn, 'lichess')}
                       >
                         {formatGameLabel(game)}
                       </button>

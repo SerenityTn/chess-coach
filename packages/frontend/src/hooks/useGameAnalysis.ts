@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { analyzeGame } from '../engine/analyzeGame';
+import { trackGameAnalyzed } from '../analytics';
 import type {
   GameAnalysis,
   AnalysisOptions,
@@ -30,6 +31,14 @@ export function useGameAnalysis(): UseGameAnalysisResult {
       try {
         const result = await analyzeGame(pgn, options, setProgress);
         setAnalysis(result);
+        trackGameAnalyzed({
+          moveCount: result.moves.length,
+          whiteAccuracy: result.accuracy.white,
+          blackAccuracy: result.accuracy.black,
+          blunderCount: result.criticalMoments.filter((m) => m.classification === 'blunder').length,
+          mistakeCount: result.criticalMoments.filter((m) => m.classification === 'mistake').length,
+          depth: options?.depth,
+        });
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Analysis failed');
       } finally {
