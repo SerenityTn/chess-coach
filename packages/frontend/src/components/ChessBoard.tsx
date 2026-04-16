@@ -138,6 +138,15 @@ export function ChessBoard({ onMove, initialFen, reviewPgn, onReviewPositionChan
     setReviewState((prev) => prev ? { ...prev, plyIndex } : prev);
   }
 
+  const getLegalMovesFrom = useCallback(
+    (square: Square): Square[] => {
+      return game
+        .moves({ square, verbose: true })
+        .map((m) => m.to as Square);
+    },
+    [game],
+  );
+
   // ─── Review mode rendering ───────────────────────────────────────────────
   if (reviewState) {
     const fen = reviewState.fens[reviewState.plyIndex];
@@ -207,15 +216,6 @@ export function ChessBoard({ onMove, initialFen, reviewPgn, onReviewPositionChan
     if (game.isCheck()) return `${turn} to move (in check)`;
     return `${turn} to move`;
   };
-
-  const getLegalMovesFrom = useCallback(
-    (square: Square): Square[] => {
-      return game
-        .moves({ square, verbose: true })
-        .map((m) => m.to as Square);
-    },
-    [game],
-  );
 
   function onSquareClick(square: Square) {
     if (isGameOver) return;
