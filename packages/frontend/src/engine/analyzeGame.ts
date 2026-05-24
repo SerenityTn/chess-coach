@@ -9,19 +9,19 @@ import type {
 } from './types';
 
 /** Convert centipawns to win percentage (0–100). */
-function winPercent(cp: number): number {
+export function winPercent(cp: number): number {
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
 }
 
 /** Lichess accuracy formula. avgWpLoss is the average win% loss per move. */
-function calcAccuracy(avgWpLoss: number): number {
+export function calcAccuracy(avgWpLoss: number): number {
   return Math.max(
     0,
     Math.min(100, 103.1668 * Math.exp(-0.04354 * avgWpLoss) - 3.1669),
   );
 }
 
-function classify(cpLoss: number): MoveClassification {
+export function classify(cpLoss: number): MoveClassification {
   if (cpLoss < 20) return 'best';
   if (cpLoss < 50) return 'good';
   if (cpLoss < 100) return 'inaccuracy';

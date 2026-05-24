@@ -23,7 +23,7 @@ interface ReviewState {
   plyIndex: number; // 0 = starting position
 }
 
-function buildReviewState(pgn: string): ReviewState | null {
+export function buildReviewState(pgn: string): ReviewState | null {
   try {
     const chess = new Chess();
     chess.loadPgn(pgn.trim());

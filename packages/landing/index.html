@@ -515,6 +515,16 @@
         transition: background 0.2s;
       }
       .signup-btn:hover { background: var(--green-hover); }
+      .signup-btn[disabled] { opacity: 0.8; cursor: not-allowed; }
+      .signup-status {
+        min-height: 1.15rem;
+        margin: 0.65rem 0 0;
+        font-size: 0.82rem;
+        color: var(--text-dim);
+      }
+      .signup-status--success { color: #78dba7; }
+      .signup-status--info { color: #7ab0f0; }
+      .signup-status--error { color: #ff9f9f; }
       .cta-fine {
         font-size: 0.78rem;
         color: var(--text-dim);
@@ -587,7 +597,7 @@
           <div class="preview-dot"></div>
           <div class="preview-dot"></div>
           <div class="preview-dot"></div>
-          <div class="preview-url">chess-game-coach.vercel.app/app</div>
+          <div class="preview-url">grandmastr.com/app</div>
         </div>
         <div class="preview-body">
           <!-- Mock chess board (8x8) -->
@@ -772,6 +782,7 @@
             />
             <button type="submit" class="signup-btn">Join Beta →</button>
           </form>
+          <p class="signup-status" id="signup-status" aria-live="polite"></p>
           <p class="cta-fine">No spam. Unsubscribe any time. Or just <a href="/app" style="color:var(--text-muted);text-decoration:underline;">open the app now</a> — no sign-up needed.</p>
         </div>
       </div>
@@ -783,7 +794,7 @@
         © 2026 Chess Game Coach &nbsp;·&nbsp;
         <a href="/app">Open App</a> &nbsp;·&nbsp;
         Built with Stockfish 16 WASM &nbsp;·&nbsp;
-        <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/SerenityTn/chess-coach" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
 
@@ -815,16 +826,90 @@
         });
       })();
 
-      // Handle beta signup
-      function handleSignup(e) {
-        e.preventDefault();
-        var btn = e.target.querySelector('.signup-btn');
-        var input = document.getElementById('email-input');
-        btn.textContent = '✓ You\'re on the list!';
-        btn.style.background = '#4a7c59';
+      var SIGNUP_ENDPOINT = window.BETA_SIGNUP_ENDPOINT || '/api/beta-signup';
+
+      function setSignupStatus(message, tone) {
+        var status = document.getElementById('signup-status');
+        if (!status) return;
+        status.textContent = message;
+        status.className = 'signup-status';
+        if (tone) status.className += ' signup-status--' + tone;
+      }
+
+      function setLoadingState(btn, input, loading) {
+        if (loading) {
+          btn.textContent = 'Joining...';
+          btn.disabled = true;
+          input.disabled = true;
+          return;
+        }
+        btn.textContent = 'Join Beta →';
+        btn.style.background = '';
+        btn.disabled = false;
+        input.disabled = false;
+      }
+
+      function markJoined(btn, input, label, tone, message) {
+        btn.textContent = label;
+        btn.style.background = tone === 'info' ? '#4a6aac' : '#4a7c59';
         btn.disabled = true;
         input.disabled = true;
-        // In production: POST to /api/beta-signup or a form service
+        setSignupStatus(message, tone);
+      }
+
+      function parseErrorMessage(resp, fallback) {
+        return resp
+          .json()
+          .then(function(payload) {
+            return payload && typeof payload.message === 'string' ? payload.message : fallback;
+          })
+          .catch(function() {
+            return fallback;
+          });
+      }
+
+      // Handle beta signup
+      async function handleSignup(e) {
+        e.preventDefault();
+        var form = e.target;
+        var btn = form.querySelector('.signup-btn');
+        var input = document.getElementById('email-input');
+
+        if (!btn || !input) return;
+        var email = (input.value || '').trim();
+
+        if (!email) {
+          setSignupStatus('Enter your email before submitting.', 'error');
+          return;
+        }
+
+        setSignupStatus('', '');
+        setLoadingState(btn, input, true);
+
+        try {
+          var resp = await fetch(SIGNUP_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email }),
+          });
+
+          if (resp.ok) {
+            markJoined(btn, input, '✓ You\'re on the list!', 'success', 'Thanks. Your email is now saved for beta updates.');
+            return;
+          }
+
+          if (resp.status === 409) {
+            markJoined(btn, input, 'Already Registered', 'info', 'This email is already on the beta list.');
+            return;
+          }
+
+          var serverError = await parseErrorMessage(resp, 'Signup failed. Please try again.');
+          setLoadingState(btn, input, false);
+          setSignupStatus(serverError, 'error');
+        } catch (_error) {
+          setLoadingState(btn, input, false);
+          setSignupStatus('Could not reach the signup service. Please try again.', 'error');
+        }
       }
     </script>
   </body>
